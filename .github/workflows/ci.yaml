@@ -16,7 +16,7 @@ jobs:
         with:
           # uv runs only in this single job, no reuse in other jobs
           enable-cache: false
-      - uses: j178/prek-action@1382ad72dea72f9d53832f2bcb65b3e87a947204 # v3.0.1
+      - uses: j178/prek-action@7b101f8338a08d2bd6fdb3625e4e7692428763a3 # v3.1.1
         with:
         # prek runs only in this single job, no reuse in other jobs
           cache: false
