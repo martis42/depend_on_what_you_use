@@ -5,7 +5,6 @@ import logging
 import os
 import sys
 from pathlib import Path
-from shutil import rmtree
 
 logging.basicConfig(format="%(message)s", level=logging.INFO)
 log = logging.getLogger()
@@ -15,7 +14,8 @@ log = logging.getLogger()
 WS_ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(WS_ROOT))
 
-from test.benchmark.lib import common_main, run_benchmark  # noqa: E402
+from test.benchmark.lib import prepare_directory_layout  # noqa: E402
+from test.benchmark.lib_aspect import common_main, run_benchmark  # noqa: E402
 
 #
 # Test Parameters
@@ -32,7 +32,9 @@ JOBS = 1
 #
 
 BENCHMARKS_DIR = WS_ROOT / "test/benchmark"
-OUTPUT_DIR = BENCHMARKS_DIR / "generated/many_files"
+WORKSPACE_NAME = "aspect_many_files"
+PACKAGE_ROOT = f"generated/{WORKSPACE_NAME}"
+OUTPUT_DIR = BENCHMARKS_DIR / PACKAGE_ROOT
 LIB_DIR = OUTPUT_DIR / "lib"
 
 CORE_LIB_HEADER = """
@@ -143,14 +145,9 @@ cc_library(
 """.lstrip()
 
 
-def prepare_directory_layout() -> None:
-    if OUTPUT_DIR.exists():
-        rmtree(OUTPUT_DIR)
-    LIB_DIR.mkdir(parents=True)
-
-
 def create_test_setup() -> None:
-    prepare_directory_layout()
+    prepare_directory_layout(OUTPUT_DIR)
+    LIB_DIR.mkdir()
 
     (LIB_DIR / "core_lib_header.h").write_text(CORE_LIB_HEADER)
 
@@ -184,8 +181,8 @@ def main() -> None:
     # Execute the Bazel commands from within the benchmarks workspace
     os.chdir(BENCHMARKS_DIR)
 
-    primer = "//generated/many_files:primer"
-    target = "//generated/many_files:benchmark"
+    primer = f"//{PACKAGE_ROOT}:primer"
+    target = f"//{PACKAGE_ROOT}:benchmark"
     run_benchmark(
         aspect="dwyu",
         primer=primer,

@@ -45,7 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Execute DWYU
-        run: bazel build --config=dwyu //dwyu/...
+        run: bazel build --config=dwyu -- //dwyu/... -//dwyu/cc/plan_fixes/test/...
       - name: Execute clang-tidy
         run: bazel build --config=clang_tidy //dwyu/...
       - name: Ensure C++11 compatibility
@@ -103,6 +103,18 @@ jobs:
         if: runner.os == 'Windows'
         run: python test/aspect/execute_tests.py --only-default-version --no_output_base
 
+  integration-tests-apply-fixes-legacy:
+    strategy:
+      matrix:
+        os: [ ubuntu-24.04, macos-15, windows-2022 ]
+      fail-fast: false
+    runs-on: ${{ matrix.os }}
+    needs: [ formatting-and-linting ]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Integration tests - Applying fixes legacy tool
+        run: python test/apply_fixes/execute_tests.py
+
   integration-tests-apply-fixes:
     strategy:
       matrix:
@@ -113,7 +125,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Integration tests - Applying fixes
-        run: python test/apply_fixes/execute_tests.py
+        run: python test/apply_fixes_new/execute_tests.py
 
   # Single stable status check to depend on in branch protection, instead of every individual (and matrix-expanded) job.
   # This makes it easier and less error prone to maintain branch protection rules.
@@ -129,6 +141,7 @@ jobs:
       - integration-tests-workspace_integration
       - integration-tests-examples
       - integration-tests-aspect
+      - integration-tests-apply-fixes-legacy
       - integration-tests-apply-fixes
     steps:
       - name: Verify all required jobs succeeded

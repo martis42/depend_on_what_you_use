@@ -39,6 +39,15 @@ How to read the changelog:
   In an artificial benchmark focused on measuring this extra action by analyzing many trivial targets with a cold cache we saw roughly a 10 % DWYU runtime increase.
   In a real project with non trivial targets, the measured runtime increase should be significantly lower.
 - [aspect] Return now provider `DwyuReportInfo` giving access to the DWYU report.
+- [apply_fixes] Add new workflow for applying fixes for DWYU findings.
+  The new approach is based on computing fixes in an aspect and then orchestrating the application of the fixes in a slim tool.
+  Due to longer having to perform bazel queries, the application of fixes is now faster and also can run concurrently.
+  On top, we now use the build event protocol to tell the applying fixes tool in an efficient way about the pending fixes in a lean manner.<br>
+  Removing or moving dependencies is slightly faster.
+  Searching and adding missing dependencies is significantly faster.
+  Also, the applying fixes tool now requires much less RAM.
+  If you have a remote build setup available, computing fixes is much faster with this new approach.
+  Applying fixes is still limited by your local environment, but the new tool can utilize your local environment better due to working concurrently.
 
 ## [1.3.0](https://github.com/martis42/depend_on_what_you_use/releases/tag/1.3.0) - 2026.11.14
 

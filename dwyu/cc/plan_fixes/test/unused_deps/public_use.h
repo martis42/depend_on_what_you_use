@@ -1,0 +1,6 @@
+#ifndef DWYU_CC_PLAN_FIXES_TEST_UNUSED_DEPS_PUBLIC_USE_H
+#define DWYU_CC_PLAN_FIXES_TEST_UNUSED_DEPS_PUBLIC_USE_H
+
+#include "dwyu/cc/plan_fixes/test/unused_deps/used.h"
+
+#endif // DWYU_CC_PLAN_FIXES_TEST_UNUSED_DEPS_PUBLIC_USE_H

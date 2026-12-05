@@ -1,0 +1,7 @@
+#ifndef DWYU_CC_PLAN_FIXES_TEST_MISSING_DEPS_NON_CC_TARGET_FILES_TREE_CONSUMER_H
+#define DWYU_CC_PLAN_FIXES_TEST_MISSING_DEPS_NON_CC_TARGET_FILES_TREE_CONSUMER_H
+
+#include "dwyu/cc/plan_fixes/test/missing_deps/non_cc_target_files/bridge.h"
+#include "dwyu/cc/plan_fixes/test/missing_deps/non_cc_target_files/generated_tree.h/nested/header.h"
+
+#endif // DWYU_CC_PLAN_FIXES_TEST_MISSING_DEPS_NON_CC_TARGET_FILES_TREE_CONSUMER_H
