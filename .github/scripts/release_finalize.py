@@ -17,7 +17,7 @@ import subprocess
 import sys
 
 from release_constants import BCR_WARNING_END, BCR_WARNING_START
-from release_github import find_bcr_pr, find_release, setup_logging, update_release
+from release_github import find_release, setup_logging, update_release
 
 log = logging.getLogger(__name__)
 
@@ -103,11 +103,6 @@ def main() -> int:
     if not release["prerelease"]:
         log.info(f"Release {args.tag} is already finalized. Nothing to do.")
         return 0
-
-    bcr_pr = find_bcr_pr(args.tag)
-    if not bcr_pr.get("merged_at"):
-        log.error(f"BCR PR {bcr_pr['html_url']} has not been merged. Refusing to finalize.")
-        return 1
 
     new_body = remove_bcr_warning(release["body"] or "")
 

@@ -62,7 +62,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
           REPO: ${{ github.repository }}
-        run: ./.github/scripts/release_add_bcr_pr.py --tag "${TAG}" --repo "${REPO}"
+          PR_URL: ${{ needs.publish.outputs.pr_url }}
+        run: ./.github/scripts/release_add_bcr_pr.py --tag "${TAG}" --repo "${REPO}" --pr-url "${PR_URL}"
 
   publish-release:
     needs: [ add-bcr-pr-to-release-notes ]
@@ -82,7 +83,7 @@ jobs:
 
   # The BCR needs to be able to download the release artifacts, thus the release must be published before the BCR deployment is made ready.
   ready-bcr-pr:
-    needs: [ publish-release ]
+    needs: [ publish, publish-release ]
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -94,5 +95,5 @@ jobs:
         env:
           # The default token has no permissions for the BCR repository
           GH_TOKEN: ${{ secrets.BCR_PUBLISH_TOKEN }}
-          TAG: ${{ github.ref_name }}
-        run: ./.github/scripts/release_ready_bcr_pr.py --tag "${TAG}"
+          PR_NUMBER: ${{ needs.publish.outputs.pr_number }}
+        run: ./.github/scripts/release_ready_bcr_pr.py --pr-number "${PR_NUMBER}"
