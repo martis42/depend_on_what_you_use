@@ -3,7 +3,7 @@ load("@rules_cc//cc:find_cc_toolchain.bzl", "find_cc_toolchain")
 load("@rules_cc//cc/common:cc_common.bzl", "cc_common")
 load("@rules_cc//cc/common:cc_info.bzl", "CcInfo")
 load("//dwyu/cc/cc_info_mapping:providers.bzl", "DwyuCcInfoMappingInfo")
-load("//dwyu/private:utils.bzl", "make_param_file_args", "string_to_bool")
+load("//dwyu/private:utils.bzl", "is_external", "make_param_file_args", "string_to_bool")
 load(":providers.bzl", "DwyuReportInfo")
 
 # Map of '-std=c++XX' to the corresponding standard version
@@ -39,9 +39,6 @@ PREPROCESSOR_MODES = ["full", "ignore_system_includes", "fast"]
 
 def _is_verbose(ctx):
     return ctx.attr.dwyu_verbose
-
-def _is_external(ctx):
-    return ctx.label.workspace_root.startswith("external")
 
 def is_external_header(header):
     return header.owner != None and header.owner.repo_name != ""
@@ -546,7 +543,7 @@ def dwyu_cc_aspect_impl(target, ctx):
         return _return_on_skip(ctx)
 
     # If configured, skip external targets
-    if ctx.attr._skip_external_targets and _is_external(ctx):
+    if ctx.attr._skip_external_targets and is_external(target.label):
         return _return_on_skip(ctx)
 
     # Skip targets which explicitly opt-out

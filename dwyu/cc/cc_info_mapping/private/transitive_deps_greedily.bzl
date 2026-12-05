@@ -1,14 +1,15 @@
 load("@rules_cc//cc/common:cc_common.bzl", "cc_common")
 load("@rules_cc//cc/common:cc_info.bzl", "CcInfo")
 load("//dwyu/cc/cc_info_mapping:providers.bzl", "DwyuRemappedCcInfo")
-load(":common.bzl", "DwyuTransitiveDepsCcInfo", "cc_info_deps_from_all_attrs", "create_remapped_cc_info", "filter_compilation_contexts")
+load("//dwyu/private:utils.bzl", "deps_from_all_attrs")
+load(":common.bzl", "DwyuTransitiveDepsCcInfo", "create_remapped_cc_info", "filter_compilation_contexts")
 
 visibility("//dwyu/cc/cc_info_mapping/...")
 
 def _aggregate_transitive_deps_greedily_aspect_impl(target, ctx):
     deps_to_compilation_context = {
         dependency.label: dependency[DwyuTransitiveDepsCcInfo].compilation_context
-        for dependency in cc_info_deps_from_all_attrs(ctx.rule.attr)
+        for dependency in deps_from_all_attrs(ctx.rule.attr, skip_impl_deps = True)
         if DwyuTransitiveDepsCcInfo in dependency
     }
 
