@@ -14,6 +14,7 @@ bzl_library(
     visibility = ["//dwyu/cc/cc_info_mapping:__pkg__"],
     deps = [
         "//dwyu/cc/cc_info_mapping:providers_bzl",
+        "//dwyu/private:utils_bzl",
         "@rules_cc//cc/common",
     ],
 )

@@ -1,5 +1,48 @@
 load("@bazel_skylib//lib:unittest.bzl", "asserts", "unittest")
-load("//dwyu/private:utils.bzl", "label_to_name", "make_private_kwargs", "string_to_bool", "unique_list")
+load("//dwyu/private:utils.bzl", "deps_from_all_attrs", "is_external", "label_to_name", "make_private_kwargs", "string_to_bool", "unique_list")
+
+def _deps_from_all_attrs_test_impl(ctx):
+    env = unittest.begin(ctx)
+    attrs = struct(
+        single = ctx.attr.single,
+        multiple = [ctx.attr.multiple, "not a target", Label("//:BUILD"), None],
+        implementation_deps = [ctx.attr.implementation_dep],
+        keyed = {ctx.attr.keyed: "ignored", "also ignored": ctx.attr.keyed},
+        strings = ["ignored"],
+        unset = None,
+    )
+    expected = sorted([str(ctx.attr.single.label), str(ctx.attr.multiple.label)])
+
+    without_impl = deps_from_all_attrs(attrs, skip_impl_deps = True)
+    asserts.equals(env, expected, sorted([str(dep.label) for dep in without_impl]))
+
+    with_impl = deps_from_all_attrs(attrs, skip_impl_deps = False)
+    asserts.equals(
+        env,
+        sorted(expected + [str(ctx.attr.implementation_dep.label)]),
+        sorted([str(dep.label) for dep in with_impl]),
+    )
+    asserts.equals(env, [], deps_from_all_attrs(struct(), skip_impl_deps = True))
+    return unittest.end(env)
+
+deps_from_all_attrs_test = unittest.make(
+    _deps_from_all_attrs_test_impl,
+    attrs = {
+        "implementation_dep": attr.label(default = Label("//dwyu/private/test:implementation_dep")),
+        "keyed": attr.label(default = Label("//dwyu/private/test:keyed_dep")),
+        "multiple": attr.label(default = Label("//dwyu/private/test:multiple_dep")),
+        "single": attr.label(default = Label("//dwyu/private/test:single_dep")),
+    },
+)
+
+def _is_external_test_impl(ctx):
+    env = unittest.begin(ctx)
+    asserts.false(env, is_external(Label("@@//:root")))
+    asserts.false(env, is_external(Label("@@//external:target")))
+    asserts.true(env, is_external(Label("@bazel_skylib//lib:unittest.bzl")))
+    return unittest.end(env)
+
+is_external_test = unittest.make(_is_external_test_impl)
 
 def _label_to_name_test_impl(ctx):
     env = unittest.begin(ctx)
@@ -93,6 +136,8 @@ make_private_kwargs_test = unittest.make(_make_private_kwargs_test_impl)
 def utils_test_suite(name):
     unittest.suite(
         name,
+        deps_from_all_attrs_test,
+        is_external_test,
         label_to_name_test,
         make_private_kwargs_test,
         string_to_bool_test,

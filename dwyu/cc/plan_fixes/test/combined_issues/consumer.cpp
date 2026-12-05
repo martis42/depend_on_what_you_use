@@ -1,0 +1,5 @@
+#include "dwyu/cc/plan_fixes/test/combined_issues/consumer.h"
+#include "dwyu/cc/plan_fixes/test/combined_issues/missing_private_a.h"
+#include "dwyu/cc/plan_fixes/test/combined_issues/missing_private_b.h"
+#include "dwyu/cc/plan_fixes/test/combined_issues/missing_public_and_private_private.h"
+#include "dwyu/cc/plan_fixes/test/combined_issues/move_to_private.h"

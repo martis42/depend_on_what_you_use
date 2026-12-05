@@ -1,6 +1,7 @@
 load("@rules_cc//cc/common:cc_info.bzl", "CcInfo")
 load("//dwyu/cc/cc_info_mapping:providers.bzl", "DwyuRemappedCcInfo")
-load(":common.bzl", "cc_info_deps_from_all_attrs", "create_remapped_cc_info")
+load("//dwyu/private:utils.bzl", "deps_from_all_attrs")
+load(":common.bzl", "create_remapped_cc_info")
 
 visibility("//dwyu/cc/cc_info_mapping/...")
 
@@ -13,7 +14,7 @@ _DwyuExplicitTargetsCcInfo = provider(
 
 def _gather_compilation_context_from_deps_aspect_impl(target, ctx):
     targets_to_compilation_context = {target.label: target[CcInfo].compilation_context}
-    for dependency in cc_info_deps_from_all_attrs(ctx.rule.attr, skip_impl_deps = False):
+    for dependency in deps_from_all_attrs(ctx.rule.attr, skip_impl_deps = False):
         if _DwyuExplicitTargetsCcInfo in dependency:
             targets_to_compilation_context.update(dependency[_DwyuExplicitTargetsCcInfo].targets_to_compilation_context)
 

@@ -1,0 +1,7 @@
+#ifndef DWYU_CC_PLAN_FIXES_TEST_MISSING_DEPS_VISIBILITY_SUPPORT_CONSUMERS_IMPLICIT_PRIVATE_CONSUMER_H
+#define DWYU_CC_PLAN_FIXES_TEST_MISSING_DEPS_VISIBILITY_SUPPORT_CONSUMERS_IMPLICIT_PRIVATE_CONSUMER_H
+
+#include "dwyu/cc/plan_fixes/test/missing_deps/visibility/support/providers/bridge.h"
+#include "dwyu/cc/plan_fixes/test/missing_deps/visibility/support/providers/implicit_private.h"
+
+#endif // DWYU_CC_PLAN_FIXES_TEST_MISSING_DEPS_VISIBILITY_SUPPORT_CONSUMERS_IMPLICIT_PRIVATE_CONSUMER_H

@@ -41,6 +41,7 @@ It also detects unused dependencies and can validate `implementation_deps` usage
 - Format Markdown with `mdformat` through the configured pre-commit tooling.
 - In Markdown source, start each sentence on a new line and do not manually wrap long sentences.
 - Use `<br>` only when a forced line break is needed in rendered Markdown.
+- In C and C++ headers use include guards, not pragma once.
 
 ## Working With Tests
 

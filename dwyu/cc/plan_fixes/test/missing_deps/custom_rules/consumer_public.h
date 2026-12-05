@@ -1,0 +1,7 @@
+#ifndef DWYU_CC_PLAN_FIXES_TEST_MISSING_DEPS_CUSTOM_RULES_CONSUMER_PUBLIC_H
+#define DWYU_CC_PLAN_FIXES_TEST_MISSING_DEPS_CUSTOM_RULES_CONSUMER_PUBLIC_H
+
+#include "dwyu/cc/plan_fixes/test/missing_deps/custom_rules/leaf_hidden.h"
+#include "dwyu/cc/plan_fixes/test/missing_deps/custom_rules/leaf_public.h"
+
+#endif // DWYU_CC_PLAN_FIXES_TEST_MISSING_DEPS_CUSTOM_RULES_CONSUMER_PUBLIC_H

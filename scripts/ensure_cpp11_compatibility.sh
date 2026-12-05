@@ -11,6 +11,7 @@ TARGETS=(
     "//dwyu/cc/aspect/private/analyze_includes:main"
     "//dwyu/cc/aspect/private/preprocessing:main"
     "//dwyu/cc/aspect/private/process_target:main"
+    "//dwyu/cc/plan_fixes:main"
 )
 
 echo ""

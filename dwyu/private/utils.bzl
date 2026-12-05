@@ -1,5 +1,35 @@
 visibility("//dwyu/...")
 
+def deps_from_all_attrs(rule_attrs, *, skip_impl_deps):
+    """Collect dependency targets from rule attributes.
+
+    Dependency attributes are expected to contain a single target or a list of targets.
+    Dictionary attributes are ignored.
+
+    Args:
+        rule_attrs: The attributes of the rule to inspect.
+        skip_impl_deps: Whether to ignore implementation_deps.
+
+    Returns:
+        A list of dependency targets, including non-C++ targets.
+    """
+    dependencies = []
+    for attr_name in dir(rule_attrs):
+        if attr_name == "implementation_deps" and skip_impl_deps:
+            continue
+        attr_value = getattr(rule_attrs, attr_name)
+        if type(attr_value) == "Target":
+            dependencies.append(attr_value)
+        elif type(attr_value) == "list":
+            dependencies.extend([dependency for dependency in attr_value if type(dependency) == "Target"])
+    return dependencies
+
+def is_external(label):
+    """
+    Return whether a label belongs to an external repository.
+    """
+    return label.workspace_root.startswith("external")
+
 def label_to_name(label):
     """
     Create a legal name from a string describing a Bazel target label

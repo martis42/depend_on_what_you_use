@@ -23,29 +23,6 @@ DwyuTransitiveDepsCcInfo = provider(
     },
 )
 
-def cc_info_deps_from_all_attrs(rule_attrs, skip_impl_deps = True):
-    """
-    Collect all targets found in the rule's attributes.
-    By default we ignore implementation_deps since headers provided by them shall by design not be used by consumers of the target.
-
-    Args:
-        rule_attrs: The attributes of the rule to inspect.
-        skip_impl_deps: Whether to ignore the implementation_deps attribute.
-
-    Returns:
-        A list of all dependency targets found in the rule attributes, excluding implementation_deps if skip_impl_deps is set.
-    """
-    dependencies = []
-    for attr_name in dir(rule_attrs):
-        if attr_name == "implementation_deps" and skip_impl_deps:
-            continue
-        attr_value = getattr(rule_attrs, attr_name)
-        if type(attr_value) == "Target":
-            dependencies.append(attr_value)
-        elif type(attr_value) == "list":
-            dependencies.extend([dependency for dependency in attr_value if type(dependency) == "Target"])
-    return dependencies
-
 def create_remapped_cc_info(target, mapped_compilation_contexts):
     """
     Create a DwyuRemappedCcInfo for 'target' with the given compilation contexts merged into the target's own.
