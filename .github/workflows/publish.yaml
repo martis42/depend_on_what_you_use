@@ -16,6 +16,13 @@ on:
     secrets:
       BCR_PUBLISH_TOKEN:
         required: true
+    outputs:
+      pr_number:
+        description: Number of the created BCR pull request
+        value: ${{ jobs.publish.outputs.pr_number }}
+      pr_url:
+        description: URL of the created BCR pull request
+        value: ${{ jobs.publish.outputs.pr_url }}
   # For manually triggering on the GitHub Actions page
   workflow_dispatch:
     inputs:
@@ -45,7 +52,7 @@ jobs:
   publish:
     # Cannot be SHA-pinned since the slsa-verifier rejects SHA-pinned builder refs in the SLSA provenance
     # This breaks BCR publishing, see https://github.com/bazel-contrib/publish-to-bcr/issues/263
-    uses: bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml@v1.5.1
+    uses: bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml@v1.7.0
     with:
       tag_name: ${{ inputs.tag_name }}
       templates_ref: ${{ inputs.templates_ref }}

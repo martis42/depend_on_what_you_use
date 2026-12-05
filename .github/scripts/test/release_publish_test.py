@@ -42,6 +42,17 @@ class TestMain(unittest.TestCase):
         update.assert_not_called()
 
 
+class TestAddBcrPr(unittest.TestCase):
+    def test_missing_pr_url_fails(self) -> None:
+        with (
+            mock.patch("sys.argv", ["script", "--tag", "1.2.3", "--repo", "owner/repo", "--pr-url", ""]),
+            mock.patch.object(release_add_bcr_pr, "update_release") as update,
+            self.assertLogs(release_add_bcr_pr.log, level="ERROR"),
+        ):
+            self.assertEqual(release_add_bcr_pr.main(), 1)
+            update.assert_not_called()
+
+
 class TestDraftReleaseSequence(unittest.TestCase):
     def test_editing_notes_then_publishing_preserves_tag(self) -> None:
         release = {
@@ -54,8 +65,6 @@ class TestDraftReleaseSequence(unittest.TestCase):
         pr_url = "https://example.com/pr/1"
 
         def gh_api(endpoint: str, *args: str, payload: dict | None = None) -> str:
-            if endpoint.startswith("repos/bazelbuild/bazel-central-registry/pulls?"):
-                return json.dumps([{"html_url": pr_url}])
             if endpoint.startswith("repos/owner/repo/releases?"):
                 return json.dumps([release])
             self.assertEqual(endpoint, "repos/owner/repo/releases/7")
@@ -67,14 +76,13 @@ class TestDraftReleaseSequence(unittest.TestCase):
             release.update(payload)
             return json.dumps(release)
 
-        with (
-            mock.patch.object(release_github, "gh_api", side_effect=gh_api),
-            mock.patch("sys.argv", ["script", "--tag", "1.2.3", "--repo", "owner/repo"]),
-        ):
-            self.assertEqual(release_add_bcr_pr.main(), 0)
+        with mock.patch.object(release_github, "gh_api", side_effect=gh_api):
+            with mock.patch("sys.argv", ["script", "--tag", "1.2.3", "--repo", "owner/repo", "--pr-url", pr_url]):
+                self.assertEqual(release_add_bcr_pr.main(), 0)
             self.assertEqual(release["tag_name"], "1.2.3")
             self.assertEqual(release["body"], f"notes {pr_url}")
-            self.assertEqual(release_publish.main(), 0)
+            with mock.patch("sys.argv", ["script", "--tag", "1.2.3", "--repo", "owner/repo"]):
+                self.assertEqual(release_publish.main(), 0)
             self.assertEqual(release["tag_name"], "1.2.3")
             self.assertFalse(release["draft"])
             self.assertTrue(release["prerelease"])

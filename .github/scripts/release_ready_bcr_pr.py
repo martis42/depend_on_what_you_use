@@ -17,20 +17,25 @@ import logging
 import subprocess
 import sys
 
-from release_github import find_bcr_pr, setup_logging
+from release_github import get_bcr_pr, setup_logging
 
 log = logging.getLogger(__name__)
 
 
 def cli() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--tag", required=True, help="Tag of the release whose BCR deployment is made ready")
+    parser.add_argument("--pr-number", required=True, help="Number of the BCR deployment pull request")
     return parser.parse_args()
 
 
 def main() -> int:
     args = cli()
-    pr = find_bcr_pr(args.tag)
+    if not args.pr_number:
+        log.error(
+            "No BCR PR number provided. The publish workflow did not create a PR. Was a PR for this release already open?"
+        )
+        return 1
+    pr = get_bcr_pr(args.pr_number)
 
     if pr["state"] != "open":
         if pr.get("merged_at"):

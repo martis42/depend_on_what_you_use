@@ -4,7 +4,7 @@ import json
 import logging
 import subprocess
 
-from release_constants import BCR_FORK_OWNER, BCR_REPO, MODULE_NAME
+from release_constants import BCR_REPO
 
 log = logging.getLogger(__name__)
 
@@ -48,14 +48,8 @@ def update_release(repo: str, release: dict, tag: str, **fields: bool | str) -> 
         raise RuntimeError(msg)
 
 
-def find_bcr_pr(tag: str) -> dict:
-    # The publish workflow uses a deterministic head branch in our registry fork
-    head = f"{BCR_FORK_OWNER}:{MODULE_NAME}-{tag}"
-    pulls = json.loads(gh_api(f"repos/{BCR_REPO}/pulls?head={head}&state=all"))
-    if not pulls:
-        msg = f"No BCR pull request found for head '{head}'"
-        raise RuntimeError(msg)
-    return pulls[0]
+def get_bcr_pr(number: str) -> dict:
+    return json.loads(gh_api(f"repos/{BCR_REPO}/pulls/{number}"))
 
 
 def find_release(repo: str, tag: str) -> dict:
