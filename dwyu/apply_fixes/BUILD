@@ -29,3 +29,9 @@ py_binary(
         "@rules_python//python/runfiles",
     ],
 )
+
+alias(
+    name = "apply_fixes_new",
+    actual = "//dwyu/apply_fixes_new:apply_fixes",
+    visibility = ["//visibility:public"],
+)

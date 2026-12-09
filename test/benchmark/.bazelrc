@@ -1,5 +1,5 @@
 # Do not waste memory by keeping idle Bazel servers around
-startup --max_idle_secs=10
+startup --max_idle_secs=30
 
 # Always tell why tests fail
 test --test_output=errors
