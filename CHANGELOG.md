@@ -24,6 +24,8 @@ How to read the changelog:
 
 ## Unreleased
 
+## [1.4.0](https://github.com/martis42/depend_on_what_you_use/releases/tag/1.4.0) - 2026.12.19
+
 ### BREAKING
 
 - Minimum required Bazel version is now 8.2.0.
