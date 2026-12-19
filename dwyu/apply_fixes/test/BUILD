@@ -37,8 +37,8 @@ py_test(
     srcs = ["get_dwyu_reports_test.py"],
     data = [
         "data/gather_reports_search_path/not_a_report.txt",
-        "data/gather_reports_search_path/root_target_dwyu_report.json",
-        "data/gather_reports_search_path/sub/nested_target_dwyu_report.json",
+        "data/gather_reports_search_path/root_target.dwyu_report.json",
+        "data/gather_reports_search_path/sub/nested_target.dwyu_report.json",
     ],
     deps = [
         "//dwyu/apply_fixes:lib",

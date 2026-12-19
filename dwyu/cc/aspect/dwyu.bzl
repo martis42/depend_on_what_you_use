@@ -202,7 +202,7 @@ def _process_dependencies(ctx, target, config, deps):
         ctx,
         target = dep,
         config = config,
-        output_path = "{}_processed_dep_{}.json".format(target.label.name, _hash(str(dep.label))),
+        output_path = "{}.dwyu_processed_dep_{}.json".format(target.label.name, _hash(str(dep.label))),
         is_target_under_inspection = False,
     ) for dep in deps]
 
@@ -595,7 +595,7 @@ def dwyu_cc_aspect_impl(target, ctx):
         ctx,
         target = struct(label = target.label, cc_info = target[CcInfo]),
         config = config,
-        output_path = "{}_processed_target_under_inspection.json".format(target.label.name),
+        output_path = "{}.dwyu_processed_target_under_inspection.json".format(target.label.name),
         is_target_under_inspection = True,
     )
 
@@ -621,7 +621,7 @@ def dwyu_cc_aspect_impl(target, ctx):
     processed_deps = _process_dependencies(ctx, target = target, config = config, deps = target_deps)
     processed_impl_deps = _process_dependencies(ctx, target = target, config = config, deps = target_impl_deps)
 
-    report_file = ctx.actions.declare_file("{}_dwyu_report.json".format(target.label.name))
+    report_file = ctx.actions.declare_file("{}.dwyu_report.json".format(target.label.name))
 
     preprocessed_public_files = _extract_includes_from_files(
         ctx = ctx,
@@ -679,7 +679,7 @@ def dwyu_cc_aspect_impl(target, ctx):
         arguments = [args],
     )
 
-    check_file = ctx.actions.declare_file("{}_dwyu_check_marker".format(target.label.name))
+    check_file = ctx.actions.declare_file("{}.dwyu_check_marker".format(target.label.name))
     check_args = make_param_file_args(ctx)
     check_args.add("--report", report_file)
     check_args.add("--output", check_file)

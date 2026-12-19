@@ -21,7 +21,7 @@ def gather_reports(main_args: argparse.Namespace, search_path: Path) -> list[Pat
     # We explicitly use os.walk() as it has better performance than Path.glob() in large and deeply nested file trees.
     for root, _, files in walk(search_path):
         for file in files:
-            if file.endswith("_dwyu_report.json"):
+            if file.endswith(".dwyu_report.json"):
                 reports.append(Path(root) / file)  # noqa: PERF401
     return reports
 
