@@ -13,7 +13,7 @@ class TestGatherReports(unittest.TestCase):
         runfiles = Runfiles.Create()
         search_path = Path(
             runfiles.Rlocation(
-                "depend_on_what_you_use/dwyu/apply_fixes/test/data/gather_reports_search_path/root_target_dwyu_report.json"
+                "depend_on_what_you_use/dwyu/apply_fixes/test/data/gather_reports_search_path/root_target.dwyu_report.json"
             )
         ).parent
         args = argparse.Namespace(dwyu_log_file=None)
@@ -24,20 +24,20 @@ class TestGatherReports(unittest.TestCase):
             sorted(reports),
             sorted(
                 [
-                    search_path / "root_target_dwyu_report.json",
-                    search_path / "sub" / "nested_target_dwyu_report.json",
+                    search_path / "root_target.dwyu_report.json",
+                    search_path / "sub" / "nested_target.dwyu_report.json",
                 ]
             ),
         )
 
     def test_gather_reports_from_log_file(self) -> None:
         log_file = Path("gather_reports_test_log.txt")
-        log_file.write_text("DWYU Report: bazel-out/opt/bin/some/target_dwyu_report.json\n")
+        log_file.write_text("DWYU Report: bazel-out/opt/bin/some/target.dwyu_report.json\n")
         args = argparse.Namespace(dwyu_log_file=log_file)
 
         reports = gather_reports(args, search_path=Path("/search"))
 
-        self.assertEqual(reports, [Path("/search/some/target_dwyu_report.json")])
+        self.assertEqual(reports, [Path("/search/some/target.dwyu_report.json")])
 
     def test_gather_reports_from_log_file_does_not_exist(self) -> None:
         args = argparse.Namespace(dwyu_log_file=Path("no_such_file.txt"))
@@ -60,15 +60,15 @@ class TestParseDwyuExecutionLog(unittest.TestCase):
         test_log.write_text(
             """
 Some unrelated stuff
-DWYU Report: bazel-out/opt/bin/some/target_dwyu_report.json
+DWYU Report: bazel-out/opt/bin/some/target.dwyu_report.json
 ERROR: Unrelated error
-DWYU Report: bazel-out/opt/bin/root_target_dwyu_report.json
+DWYU Report: bazel-out/opt/bin/root_target.dwyu_report.json
 """.strip()
         )
 
         logs = parse_dwyu_execution_log(test_log)
         self.assertEqual(
-            logs, ["bazel-out/opt/bin/some/target_dwyu_report.json", "bazel-out/opt/bin/root_target_dwyu_report.json"]
+            logs, ["bazel-out/opt/bin/some/target.dwyu_report.json", "bazel-out/opt/bin/root_target.dwyu_report.json"]
         )
 
     def test_parse_dwyu_execution_log_empty(self) -> None:
@@ -84,7 +84,7 @@ class TestGetReportsSearchDir(unittest.TestCase):
         runfiles = Runfiles.Create()
         search_path = Path(
             runfiles.Rlocation(
-                "depend_on_what_you_use/dwyu/apply_fixes/test/data/gather_reports_search_path/root_target_dwyu_report.json"
+                "depend_on_what_you_use/dwyu/apply_fixes/test/data/gather_reports_search_path/root_target.dwyu_report.json"
             )
         ).parent
         args = argparse.Namespace(reports_search_path=search_path)
