@@ -1,7 +1,7 @@
 ignore_directories([
     "examples/**",
     "test/apply_fixes/**",
-    "test/apply_fixes_new/**",
+    "test/apply_fixes_legacy/**",
     "test/aspect/**",
     "test/benchmark/**",
     "test/workspace_integration/**",

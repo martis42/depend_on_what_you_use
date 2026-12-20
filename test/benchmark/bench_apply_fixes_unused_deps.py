@@ -22,7 +22,7 @@ from test.benchmark.lib_apply_fixes import FIXER, run_benchmark, verify_target_d
 
 DIRS = 10
 SUBDIRS = 25
-TARGETS = 15
+TARGETS = 20
 ITERATIONS = 1
 
 #
@@ -94,18 +94,18 @@ def prepare_dwyu_results(legacy: bool) -> None:
 def warmup_fix_tool(legacy: bool) -> None:
     if legacy:
         # Make sure the Python tool is executable
-        run(["bazel", "run", FIXER, "--", "--random_crap"], expected=2)
+        run(["bazel", "run", f"{FIXER}_legacy", "--", "--random_crap"], expected=2)
     else:
         # Ensure the tools required by the aspect are built in tool config
-        apply_fixes_new(bep_log=OUTPUT_DIR / "primer.bep.json", target=PRIMER)
+        apply_fixes(bep_log=OUTPUT_DIR / "primer.bep.json", target=PRIMER)
 
 
 def apply_fixes_legacy() -> None:
     # The fixer both computes the fixes as well as directly applying them via buildozer
-    run(["bazel", "run", FIXER, "--", f"--dwyu-log-file={LEGACY_LOG}", "--fix-unused-deps"])
+    run(["bazel", "run", f"{FIXER}_legacy", "--", f"--dwyu-log-file={LEGACY_LOG}", "--fix-unused-deps"])
 
 
-def apply_fixes_new(bep_log: Path, target: str) -> None:
+def apply_fixes(bep_log: Path, target: str) -> None:
     # Plan fixes for already found issues
     run(
         [
@@ -119,7 +119,7 @@ def apply_fixes_new(bep_log: Path, target: str) -> None:
     )
 
     # Orchestrate buildozer applying the fixes
-    run(["bazel", "run", f"{FIXER}_new", "--", "--bep", str(bep_log), "--fix-unused-deps"])
+    run(["bazel", "run", FIXER, "--", "--bep", str(bep_log), "--fix-unused-deps"])
 
 
 def verify_fixes() -> None:
@@ -149,19 +149,19 @@ def main() -> None:
     setup = partial(create_test_setup, OUTPUT_DIR, DIRS, SUBDIRS, TARGETS)
     run_benchmark(
         create_test_setup=setup,
-        prepare_dwyu_results=partial(prepare_dwyu_results, legacy=True),
-        warmup_fix_tool=partial(warmup_fix_tool, legacy=True),
-        apply_fixes=apply_fixes_legacy,
-        description="Legacy apply fixes",
+        prepare_dwyu_results=partial(prepare_dwyu_results, legacy=False),
+        warmup_fix_tool=partial(warmup_fix_tool, legacy=False),
+        apply_fixes=partial(apply_fixes, bep_log=BEP_LOG, target=BENCHMARK_TARGETS),
+        description="Apply fixes",
         iterations=args.iterations,
         verify_fixes=verify_fixes,
     )
     run_benchmark(
         create_test_setup=setup,
-        prepare_dwyu_results=partial(prepare_dwyu_results, legacy=False),
-        warmup_fix_tool=partial(warmup_fix_tool, legacy=False),
-        apply_fixes=partial(apply_fixes_new, bep_log=BEP_LOG, target=BENCHMARK_TARGETS),
-        description="Apply fixes",
+        prepare_dwyu_results=partial(prepare_dwyu_results, legacy=True),
+        warmup_fix_tool=partial(warmup_fix_tool, legacy=True),
+        apply_fixes=apply_fixes_legacy,
+        description="Legacy apply fixes",
         iterations=args.iterations,
         verify_fixes=verify_fixes,
     )

@@ -4,16 +4,11 @@ load("@rules_python//python:py_library.bzl", "py_library")
 py_library(
     name = "lib",
     srcs = [
-        "apply_fixes.py",
-        "bazel_query.py",
-        "buildozer_executor.py",
-        "cli.py",
-        "get_dwyu_reports.py",
-        "search_missing_deps.py",
+        "core.py",
         "summary.py",
-        "utils.py",
     ],
     visibility = [":__subpackages__"],
+    deps = ["@rules_python//python/runfiles"],
 )
 
 py_binary(
@@ -26,12 +21,12 @@ py_binary(
     visibility = ["//visibility:public"],
     deps = [
         ":lib",
-        "@rules_python//python/runfiles",
     ],
 )
 
+# Keeps the documented label of the legacy tool stable
 alias(
-    name = "apply_fixes_new",
-    actual = "//dwyu/apply_fixes_new:apply_fixes",
+    name = "apply_fixes_legacy",
+    actual = "//dwyu/apply_fixes_legacy:apply_fixes_legacy",
     visibility = ["//visibility:public"],
 )
