@@ -95,7 +95,7 @@ def prepare_dwyu_results(legacy: bool) -> None:
         LEGACY_LOG.write_text(result.stdout, encoding="utf-8")
 
 
-def apply_fixes_new(bep: Path, target: str) -> None:
+def apply_fixes(bep: Path, target: str) -> None:
     capture_output = not log.isEnabledFor(logging.DEBUG)
     run(
         [
@@ -109,20 +109,20 @@ def apply_fixes_new(bep: Path, target: str) -> None:
         capture_output=capture_output,
     )
     run(
-        ["bazel", "run", f"{FIXER}_new", "--", "--bep", str(bep), "--fix-missing-deps", "--check-visibility"],
+        ["bazel", "run", FIXER, "--", "--bep", str(bep), "--fix-missing-deps", "--check-visibility"],
         capture_output=capture_output,
     )
 
 
 def warmup_fix_tool(legacy: bool) -> None:
     if legacy:
-        run(["bazel", "run", FIXER, "--", "--random_crap"], expected=2)
+        run(["bazel", "run", f"{FIXER}_legacy", "--", "--random_crap"], expected=2)
     else:
-        apply_fixes_new(OUTPUT_DIR / "primer.bep.json", PRIMER)
+        apply_fixes(OUTPUT_DIR / "primer.bep.json", PRIMER)
 
 
 def apply_fixes_legacy() -> None:
-    run(["bazel", "run", FIXER, "--", f"--dwyu-log-file={LEGACY_LOG}", "--fix-missing-deps"])
+    run(["bazel", "run", f"{FIXER}_legacy", "--", f"--dwyu-log-file={LEGACY_LOG}", "--fix-missing-deps"])
 
 
 def verify_fixes(dirs: int, subdirs: int, targets: int, missing_deps: int) -> None:
@@ -156,19 +156,19 @@ def main() -> None:
     verify = partial(verify_fixes, DIRS, SUBDIRS, TARGETS, MISSING_DEPS)
     run_benchmark(
         create_test_setup=setup,
-        prepare_dwyu_results=partial(prepare_dwyu_results, legacy=True),
-        warmup_fix_tool=partial(warmup_fix_tool, legacy=True),
-        apply_fixes=apply_fixes_legacy,
-        description="Legacy apply fixes with visibility queries",
+        prepare_dwyu_results=partial(prepare_dwyu_results, legacy=False),
+        warmup_fix_tool=partial(warmup_fix_tool, legacy=False),
+        apply_fixes=partial(apply_fixes, BEP_LOG, BENCHMARK_TARGETS),
+        description="Apply fixes with visibility rechecks",
         iterations=args.iterations,
         verify_fixes=verify,
     )
     run_benchmark(
         create_test_setup=setup,
-        prepare_dwyu_results=partial(prepare_dwyu_results, legacy=False),
-        warmup_fix_tool=partial(warmup_fix_tool, legacy=False),
-        apply_fixes=partial(apply_fixes_new, BEP_LOG, BENCHMARK_TARGETS),
-        description="Apply fixes with visibility rechecks",
+        prepare_dwyu_results=partial(prepare_dwyu_results, legacy=True),
+        warmup_fix_tool=partial(warmup_fix_tool, legacy=True),
+        apply_fixes=apply_fixes_legacy,
+        description="Legacy apply fixes with visibility queries",
         iterations=args.iterations,
         verify_fixes=verify,
     )

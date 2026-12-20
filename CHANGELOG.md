@@ -24,6 +24,16 @@ How to read the changelog:
 
 ## Unreleased
 
+### Deprecated
+
+- [apply_fixes] The legacy _applying automatic fixes_ workflow is now deprecated.
+  We no longer accept feature requests for it and will remove it with DWYU 2.0.
+
+### Changed
+
+- [apply_fixes] Make the new applying fixes workflow the default implementation running for the tool label `@depend_on_what_you_use//dwyu/apply_fixes:apply_fixes`.
+  To run the legacy approach, use `@depend_on_what_you_use//dwyu/apply_fixes:apply_fixes_legacy`.
+
 ## [1.4.0](https://github.com/martis42/depend_on_what_you_use/releases/tag/1.4.0) - 2026.12.19
 
 ### BREAKING

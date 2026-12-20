@@ -110,12 +110,12 @@ def prepare_dwyu_results(legacy: bool) -> None:
 
 def warmup_fix_tool(legacy: bool) -> None:
     if legacy:
-        run(["bazel", "run", FIXER, "--", "--random_crap"], expected=2)
+        run(["bazel", "run", f"{FIXER}_legacy", "--", "--random_crap"], expected=2)
     else:
-        apply_fixes_new(bep_log=OUTPUT_DIR / "primer.bep.json", target=PRIMER)
+        apply_fixes(bep_log=OUTPUT_DIR / "primer.bep.json", target=PRIMER)
 
 
-def apply_fixes_new(bep_log: Path, target: str) -> None:
+def apply_fixes(bep_log: Path, target: str) -> None:
     run(
         [
             "bazel",
@@ -126,11 +126,11 @@ def apply_fixes_new(bep_log: Path, target: str) -> None:
             target,
         ]
     )
-    run(["bazel", "run", f"{FIXER}_new", "--", "--bep", str(bep_log), "--fix-missing-deps"])
+    run(["bazel", "run", FIXER, "--", "--bep", str(bep_log), "--fix-missing-deps"])
 
 
 def apply_fixes_legacy() -> None:
-    run(["bazel", "run", FIXER, "--", f"--dwyu-log-file={LEGACY_LOG}", "--fix-missing-deps"])
+    run(["bazel", "run", f"{FIXER}_legacy", "--", f"--dwyu-log-file={LEGACY_LOG}", "--fix-missing-deps"])
 
 
 def verify_fixes(dirs: int, subdirs: int, targets: int, missing_deps: int) -> None:
@@ -162,19 +162,19 @@ def main() -> None:
     verify = partial(verify_fixes, DIRS, SUBDIRS, TARGETS, MISSING_DEPS)
     run_benchmark(
         create_test_setup=setup,
-        prepare_dwyu_results=partial(prepare_dwyu_results, legacy=True),
-        warmup_fix_tool=partial(warmup_fix_tool, legacy=True),
-        apply_fixes=apply_fixes_legacy,
-        description="Legacy apply fixes",
+        prepare_dwyu_results=partial(prepare_dwyu_results, legacy=False),
+        warmup_fix_tool=partial(warmup_fix_tool, legacy=False),
+        apply_fixes=partial(apply_fixes, bep_log=BEP_LOG, target=BENCHMARK_TARGETS),
+        description="Apply fixes",
         iterations=args.iterations,
         verify_fixes=verify,
     )
     run_benchmark(
         create_test_setup=setup,
-        prepare_dwyu_results=partial(prepare_dwyu_results, legacy=False),
-        warmup_fix_tool=partial(warmup_fix_tool, legacy=False),
-        apply_fixes=partial(apply_fixes_new, bep_log=BEP_LOG, target=BENCHMARK_TARGETS),
-        description="Apply fixes",
+        prepare_dwyu_results=partial(prepare_dwyu_results, legacy=True),
+        warmup_fix_tool=partial(warmup_fix_tool, legacy=True),
+        apply_fixes=apply_fixes_legacy,
+        description="Legacy apply fixes",
         iterations=args.iterations,
         verify_fixes=verify,
     )
