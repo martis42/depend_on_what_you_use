@@ -8,149 +8,165 @@
 namespace dwyu {
 namespace {
 
-class IncludeStatementExtractor {
-  public:
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init) init function does all initialization
-    IncludeStatementExtractor() { init(); }
+enum class ScanState { kCode, kLineComment, kBlockComment, kStringLiteral, kCharLiteral };
 
-    void init() {
-        ongoing_extraction_ = true;
+bool isLineBreak(const char character) {
+    return character == '\n' || character == '\r';
+}
 
-        checking_preprocessor_statement_ = true;
-        expect_next_ = 'i';
+bool isHorizontalWhitespace(const char character) {
+    return character == ' ' || character == '\t' || character == '\f' || character == '\v';
+}
 
-        expect_quoting_or_white_space_ = false;
+// Consumes horizontal whitespace.
+// Returns false if a line break or the end of the stream is reached first, without consuming it.
+bool skipHorizontalWhitespace(std::istream& stream) {
+    while (true) {
+        const auto next = stream.peek();
+        if (next == std::char_traits<char>::eof() || isLineBreak(static_cast<char>(next))) {
+            return false;
+        }
+        if (!isHorizontalWhitespace(static_cast<char>(next))) {
+            return true;
+        }
+        char consumed{};
+        std::ignore = stream.get(consumed);
+    }
+}
 
-        expect_path_ = false;
-        finished_extraction_ = false;
-        parsed_include_ = "";
+// Reads the include directive following a '#' which starts a line.
+// The header name is added to 'includes' if the directive is a well formed include statement.
+// Line breaks are never consumed, so that the caller keeps track of line starts.
+void extractIncludeDirective(std::istream& stream, std::set<std::string>& includes) {
+    char consumed{};
+
+    if (!skipHorizontalWhitespace(stream)) {
+        return;
     }
 
-    bool ongoingExtraction() const { return ongoing_extraction_; }
-    bool hasValidIncludeStatement() const { return finished_extraction_; }
-
-    std::string getIncludeStatement() const { return parsed_include_; }
-
-    void addChar(const char character) {
-        if (checking_preprocessor_statement_) {
-            if (character != expect_next_) {
-                ongoing_extraction_ = false;
-                return;
-            }
-            switch (character) {
-            case 'i':
-                expect_next_ = 'n';
-                return;
-            case 'n':
-                expect_next_ = 'c';
-                return;
-            case 'c':
-                expect_next_ = 'l';
-                return;
-            case 'l':
-                expect_next_ = 'u';
-                return;
-            case 'u':
-                expect_next_ = 'd';
-                return;
-            case 'd':
-                expect_next_ = 'e';
-                return;
-            case 'e':
-                checking_preprocessor_statement_ = false;
-                expect_quoting_or_white_space_ = true;
-                return;
-            default:
-                // Defensive Programming, we cannot reach this point
-                ongoing_extraction_ = false;
-                return;
-            }
-        }
-
-        if (expect_quoting_or_white_space_ && character == ' ') {
+    for (const char expected : std::string{"include"}) {
+        if (stream.peek() != expected) {
             return;
         }
-
-        if (expect_quoting_or_white_space_ && (character == '"' || character == '<')) {
-            parsed_include_ += character;
-            expect_quoting_or_white_space_ = false;
-            expect_path_ = true;
-            return;
-        }
-
-        if (expect_path_ && (character == '"' || character == '>')) {
-            parsed_include_ += character;
-            ongoing_extraction_ = false;
-            finished_extraction_ = true;
-            return;
-        }
-
-        if (expect_path_) {
-            parsed_include_ += character;
-            return;
-        }
-
-        // Reaching here means there is unexpected content after '#include', aka no whitespace or quoting
-        ongoing_extraction_ = false;
+        std::ignore = stream.get(consumed);
     }
 
-  private:
-    bool ongoing_extraction_;
+    if (!skipHorizontalWhitespace(stream)) {
+        return;
+    }
 
-    bool checking_preprocessor_statement_;
-    char expect_next_;
+    char closing{};
+    if (stream.peek() == '"') {
+        closing = '"';
+    }
+    else if (stream.peek() == '<') {
+        closing = '>';
+    }
+    else {
+        return;
+    }
 
-    bool expect_quoting_or_white_space_;
-
-    bool expect_path_;
-    bool finished_extraction_;
-    std::string parsed_include_;
-};
+    // The header name is read verbatim, comment markers inside it are no comments.
+    std::ignore = stream.get(consumed);
+    std::string include{};
+    include += consumed;
+    while (true) {
+        const auto next = stream.peek();
+        if (next == std::char_traits<char>::eof() || isLineBreak(static_cast<char>(next))) {
+            // An unterminated header name is not a valid include statement.
+            return;
+        }
+        std::ignore = stream.get(consumed);
+        include += consumed;
+        if (consumed == closing) {
+            std::ignore = includes.insert(std::move(include));
+            return;
+        }
+    }
+}
 
 } // namespace
 
 std::set<std::string> extractIncludes(std::istream& stream) {
     std::set<std::string> includes{};
 
-    IncludeStatementExtractor include_extractor{};
-    bool in_commented_line = false;
-    bool in_c_comment_block = false;
+    ScanState state = ScanState::kCode;
+    // A '#' starts a preprocessing directive only if nothing but whitespace and comments
+    // were seen on its line so far.
+    bool at_line_start = true;
+
     char character{};
-    char prev_character{0};
     while (stream.get(character)) {
-        if (character == '/' && prev_character == '/' && !in_c_comment_block) {
-            in_commented_line = true;
-        }
-        if ((character == '\n' || character == '\r') && in_commented_line) {
-            in_commented_line = false;
-        }
-        if (character == '*' && prev_character == '/' && !in_commented_line) {
-            in_c_comment_block = true;
-        }
-        if (character == '/' && prev_character == '*') {
-            in_c_comment_block = false;
+        switch (state) {
+        case ScanState::kLineComment:
+            if (isLineBreak(character)) {
+                state = ScanState::kCode;
+                at_line_start = true;
+            }
+            break;
+
+        case ScanState::kBlockComment:
+            if (character == '*' && stream.peek() == '/') {
+                std::ignore = stream.get(character);
+                state = ScanState::kCode;
+            }
+            else if (isLineBreak(character)) {
+                // Newlines inside comments are retained by the translation phases,
+                // thus a directive can follow the comment on the next line.
+                at_line_start = true;
+            }
+            break;
+
+        case ScanState::kStringLiteral:
+        case ScanState::kCharLiteral: {
+            const char delimiter = (state == ScanState::kStringLiteral) ? '"' : '\'';
+            if (character == '\\') {
+                // Skip the escaped character so that an escaped delimiter does not end the literal.
+                // An escaped line break continues the literal on the next line.
+                if (stream.get(character) && character == '\r' && stream.peek() == '\n') {
+                    std::ignore = stream.get(character);
+                }
+            }
+            else if (character == delimiter) {
+                state = ScanState::kCode;
+            }
+            else if (isLineBreak(character)) {
+                // A literal cannot span a line break without a line continuation.
+                // Bail out on ill-formed input instead of swallowing the rest of the file.
+                state = ScanState::kCode;
+                at_line_start = true;
+            }
+            break;
         }
 
-        prev_character = character;
-
-        if (in_commented_line || in_c_comment_block) {
-            continue;
-        }
-
-        if (character == '#') {
-            include_extractor.init();
-            continue;
-        }
-
-        if (include_extractor.ongoingExtraction()) {
-            include_extractor.addChar(character);
-        }
-        else {
-            continue;
-        }
-
-        if (include_extractor.hasValidIncludeStatement()) {
-            std::ignore = includes.insert(include_extractor.getIncludeStatement());
+        case ScanState::kCode:
+            if (character == '/' && stream.peek() == '/') {
+                std::ignore = stream.get(character);
+                state = ScanState::kLineComment;
+            }
+            else if (character == '/' && stream.peek() == '*') {
+                std::ignore = stream.get(character);
+                state = ScanState::kBlockComment;
+            }
+            else if (character == '"') {
+                state = ScanState::kStringLiteral;
+                at_line_start = false;
+            }
+            else if (character == '\'') {
+                state = ScanState::kCharLiteral;
+                at_line_start = false;
+            }
+            else if (character == '#' && at_line_start) {
+                extractIncludeDirective(stream, includes);
+                at_line_start = false;
+            }
+            else if (isLineBreak(character)) {
+                at_line_start = true;
+            }
+            else if (!isHorizontalWhitespace(character)) {
+                at_line_start = false;
+            }
+            break;
         }
     }
 

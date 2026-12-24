@@ -34,6 +34,12 @@ How to read the changelog:
 - [apply_fixes] Make the new applying fixes workflow the default implementation running for the tool label `@depend_on_what_you_use//dwyu/apply_fixes:apply_fixes`.
   To run the legacy approach, use `@depend_on_what_you_use//dwyu/apply_fixes:apply_fixes_legacy`.
 
+### Fixed
+
+- [aspect] The `fast` preprocessing mode and the preprocessing fallback no longer drop valid include directives with whitespace between the `#` and `include` or between `include` and the header name, like the `#  include <a.h>` style produced by clang-format.
+  They also no longer mistake comment markers inside string literals or header names for real comments, which could hide subsequent includes, and no longer report include directives written inside string literals.
+  This removes false `unused dependency` findings, which could break the build when applying automatic fixes.
+
 ## [1.4.0](https://github.com/martis42/depend_on_what_you_use/releases/tag/1.4.0) - 2026.12.19
 
 ### BREAKING

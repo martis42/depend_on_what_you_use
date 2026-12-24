@@ -124,6 +124,87 @@ TEST(extractIncludes, IgnoreCStyleCommentOpenendInCommentedLine) {
     EXPECT_EQ(result, expected);
 }
 
+TEST(extractIncludes, ExtractIncludeWithWhitespaceAfterHash) {
+    std::stringstream text{};
+    text << "#  include <a.h>" << "\n";
+    text << "# include \"b.h\"" << "\n";
+    text << "#\tinclude<c.h>" << "\n";
+
+    const auto result = extractIncludes(text);
+
+    const std::set<std::string> expected = {"<a.h>", "\"b.h\"", "<c.h>"};
+    EXPECT_EQ(result, expected);
+}
+
+TEST(extractIncludes, ExtractIncludeWithWhitespaceBeforeHeader) {
+    std::stringstream text{};
+    text << "#include\t\"a.h\"" << "\n";
+    text << "#include \t <b.h>" << "\n";
+
+    const auto result = extractIncludes(text);
+
+    const std::set<std::string> expected = {"\"a.h\"", "<b.h>"};
+    EXPECT_EQ(result, expected);
+}
+
+TEST(extractIncludes, ExtractIncludePathContainingCommentMarkers) {
+    std::stringstream text{};
+    text << "#include \"a//b.h\"" << "\n";
+    text << "#include <c/*d.h>" << "\n";
+
+    const auto result = extractIncludes(text);
+
+    const std::set<std::string> expected = {"\"a//b.h\"", "<c/*d.h>"};
+    EXPECT_EQ(result, expected);
+}
+
+TEST(extractIncludes, IgnoreCommentOpenersInsideStringLiterals) {
+    std::stringstream text{};
+    text << "const char* s = \"foo/*\";" << "\n";
+    text << "#include <b.h>" << "\n";
+    text << "const char* t = \"a\\\" /*\";" << "\n";
+    text << "#include <c.h>" << "\n";
+
+    const auto result = extractIncludes(text);
+
+    const std::set<std::string> expected = {"<b.h>", "<c.h>"};
+    EXPECT_EQ(result, expected);
+}
+
+TEST(extractIncludes, IgnoreIncludeDirectivesInsideStringLiterals) {
+    std::stringstream text{};
+    text << "const char* s = \"#include <x.h>\";" << "\n";
+    text << "#include <y.h>" << "\n";
+
+    const auto result = extractIncludes(text);
+
+    const std::set<std::string> expected = {"<y.h>"};
+    EXPECT_EQ(result, expected);
+}
+
+TEST(extractIncludes, IgnoreDoubleQuoteInsideCharLiteral) {
+    std::stringstream text{};
+    text << "const char quote = '\"';" << "\n";
+    text << "#include <a.h>" << "\n";
+
+    const auto result = extractIncludes(text);
+
+    const std::set<std::string> expected = {"<a.h>"};
+    EXPECT_EQ(result, expected);
+}
+
+TEST(extractIncludes, DigitSeparatorsDoNotHideIncludes) {
+    std::stringstream text{};
+    text << "const int a = 1'000;" << "\n";
+    text << "const int b = 1'000'000;" << "\n";
+    text << "#include <a.h>" << "\n";
+
+    const auto result = extractIncludes(text);
+
+    const std::set<std::string> expected = {"<a.h>"};
+    EXPECT_EQ(result, expected);
+}
+
 TEST(extractIncludes, FileWithComplexCases) {
     std::ifstream instream{"dwyu/cc/aspect/private/preprocessing/fast_parsing/test/data/commented_includes.h"};
     ASSERT_TRUE(instream.is_open());
