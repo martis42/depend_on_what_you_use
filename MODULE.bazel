@@ -1,6 +1,10 @@
 module(
     name = "depend_on_what_you_use",
-    # Keep in sync with .bcr/presubmit.yml and the README.md, test/aspect/execute_tests.py and test/workspace_integration/test.py
+    # Keep in sync with:
+    # - .bcr/presubmit.yml
+    # - README.md: Both the platform section and the Bazel badge
+    # - test/aspect/execute_tests.py
+    # - test/workspace_integration/test.py
     bazel_compatibility = [">=8.2.0"],
 )
 
