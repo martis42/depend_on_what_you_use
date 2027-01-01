@@ -64,7 +64,7 @@ repos:
         args: [--fix]
 
   - repo: https://github.com/astral-sh/ty-pre-commit
-    rev: v0.0.104
+    rev: v1.5.0
     hooks:
       - id: ty
         args: [--isolated]
