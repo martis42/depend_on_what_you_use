@@ -939,7 +939,7 @@ class BuildozerTest(unittest.TestCase):
                 patch("dwyu.apply_fixes.core.discover_fix_files", return_value={plan}),
                 patch("dwyu.apply_fixes.core.subprocess.run") as buildozer,
             ):
-                for fix_kind, check_visibility, expect_headers in (
+                for fix_kind, perform_visibility_check, expect_headers in (
                     ("fix_unused_deps", False, False),
                     ("fix_unused_deps", True, False),
                     ("fix_deps_which_should_be_private", False, False),
@@ -951,9 +951,9 @@ class BuildozerTest(unittest.TestCase):
                     args.fix_missing_deps = False
                     args.fix_all = False
                     setattr(args, fix_kind, True)
-                    args.check_visibility = check_visibility
+                    args.check_visibility = perform_visibility_check
                     with (
-                        self.subTest(fix_kind=fix_kind, check_visibility=check_visibility),
+                        self.subTest(fix_kind=fix_kind, check_visibility=perform_visibility_check),
                         self.assertLogs("dwyu.apply_fixes.summary", level="INFO") as logs,
                     ):
                         self.assertEqual(run(args), 0)
