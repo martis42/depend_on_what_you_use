@@ -65,6 +65,7 @@ python.toolchain(python_version = "3.11")
 
 llvm = use_extension("@llvm//extensions:llvm.bzl", "llvm", dev_dependency = True)
 llvm.version(llvm_version = "22.1.8")
+use_repo(llvm, "llvm-project")
 
 register_toolchains(
     "@llvm//toolchain:all",
