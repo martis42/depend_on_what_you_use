@@ -119,6 +119,6 @@ def plan_fix_test(name, target, add_deps = [], add_implementation_deps = [], rem
         name = name,
         srcs = ["//dwyu/cc/plan_fixes/test:check_plan.py"],
         main = "//dwyu/cc/plan_fixes/test:check_plan.py",
-        args = ["$(location :" + actual + ")", "$(location :" + expected + ")"],
+        args = ["$(rootpath :" + actual + ")", "$(rootpath :" + expected + ")"],
         data = [":" + actual, ":" + expected],
     )
