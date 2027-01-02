@@ -21,6 +21,8 @@ repos:
         exclude: ^docs/api/.*.md$
       - id: trailing-whitespace
 
+  # TODO when updating this, check if we can use 'cache-mode: none' in scorecard.yaml and maybe other places.
+  # Background: https://github.com/ossf/scorecard-action#workflow-linters
   - repo: https://github.com/rhysd/actionlint
     rev: v1.7.12
     hooks:
